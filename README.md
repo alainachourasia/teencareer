@@ -42,7 +42,7 @@ You create the Supabase project yourself and keep the keys private.
 2. In **Authentication**, make sure the Email provider is on, keep **Confirm email** on, and set the minimum password length to 8.
 3. In **Authentication, URL Configuration**, set the Site URL to your site and add redirect URLs for `http://localhost:3000/**` and your live address followed by `/**`. Confirmation and password-reset links need these.
 4. In the **SQL editor**, paste and run the whole file `supabase/schema.sql` once. It creates the postings table and its security rules, and the function that lets teens delete their own account. Running it again is safe.
-5. Copy `.env.example` to `.env.local`. From **Project Settings, API**, paste the project URL and the `anon` (or publishable) key. **Never use the `service_role` or secret key**, and never commit `.env.local`. Optionally set `NEXT_PUBLIC_CONTACT_EMAIL`.
+5. Copy `.env.example` to `.env.local`. From **Project Settings, API**, paste the project URL and the publishable key (the older `anon` key also works, as `NEXT_PUBLIC_SUPABASE_ANON_KEY`). **Never use the `service_role` or secret key**, and never commit `.env.local`. Optionally set `NEXT_PUBLIC_CONTACT_EMAIL`.
 6. Restart `npm run dev`. The Log in and Sign up links appear once the keys are set.
 
 Supabase's built-in email sender is limited and meant for testing. Set up your own SMTP provider before launch. Env values are baked in at build time, so rebuild after changing them.
