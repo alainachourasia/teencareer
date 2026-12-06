@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
   FEDERAL_AGE_18_NOTE,
@@ -16,6 +17,8 @@ import {
 import { AGE_BANDS, type AgeBand, type StateRuleSet } from "@/data/rule-types";
 import { STATE_RULES } from "@/data/state-rules";
 import { DOL_STATE_TABLE_URL, stateLaborOfficeUrl, stateName, type StateCode } from "@/data/us-states";
+import { authConfigured } from "@/lib/auth/supabase";
+import { useAuth } from "@/lib/auth/useAuth";
 import { useMyLocation } from "@/lib/location/useMyLocation";
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
@@ -172,8 +175,11 @@ function NoStateRules({ code }: { code: StateCode }) {
 
 export default function AgeGuide() {
   const [age, setAge] = useState<AgeBand>("15");
-  const { state, loading } = useMyLocation();
+  const { state, source, loading } = useMyLocation();
+  const auth = useAuth();
   const rules = state ? STATE_RULES[state] : undefined;
+  const askToLogIn = authConfigured && auth.status === "signedOut";
+  const askToSetState = authConfigured && auth.status === "signedIn" && !auth.state;
 
   return (
     <div>
@@ -197,11 +203,58 @@ export default function AgeGuide() {
 
       {!loading && (
         <p className="mt-4 rounded-xl bg-blue-50 p-4 text-sm text-blue-900">
-          {state && rules
-            ? `Showing ${stateName(state)} rules, based on where your connection appears to be. This is only a guess.`
-            : state
-              ? `Your connection appears to be in ${stateName(state)} (only a guess). We haven't added ${stateName(state)}'s rules yet, so below are the federal rules and links to official sources.`
-              : "We couldn't tell which state you're in, so you're seeing the federal rules. Your state may add stricter ones."}
+          {source === "account" && state
+            ? rules
+              ? `Showing ${stateName(state)} rules, from your account.`
+              : `Your account is set to ${stateName(state)}. We haven't added ${stateName(state)}'s rules yet, so below are the federal rules and links to official sources.`
+            : state && rules
+              ? `Showing ${stateName(state)} rules, based on where your connection appears to be. This is only a guess.`
+              : state
+                ? `Your connection appears to be in ${stateName(state)} (only a guess). We haven't added ${stateName(state)}'s rules yet, so below are the federal rules and links to official sources.`
+                : "We couldn't tell which state you're in, so you're seeing the federal rules. Your state may add stricter ones."}
+          {source === "account" && (
+            <>
+              {" "}
+              <Link href="/account" className="underline">
+                Change your state
+              </Link>
+              .
+            </>
+          )}
+        </p>
+      )}
+
+      {!loading && askToLogIn && (
+        <div className="mt-3 rounded-xl border border-neutral-200 bg-white p-4 text-sm text-neutral-700">
+          <p className="font-medium text-neutral-900">Want the rules for your own state?</p>
+          <p className="mt-1">
+            Log in or make a free account. We&apos;ll use your ZIP code once to find your state and
+            save only the state.
+          </p>
+          <div className="mt-3 flex gap-2">
+            <Link
+              href="/login"
+              className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
+            >
+              Log in
+            </Link>
+            <Link
+              href="/signup"
+              className="rounded-lg border border-neutral-300 px-4 py-2 font-medium text-neutral-800 hover:bg-neutral-50"
+            >
+              Create account
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {!loading && askToSetState && (
+        <p className="mt-3 rounded-xl border border-neutral-200 bg-white p-4 text-sm text-neutral-700">
+          Your account doesn&apos;t have a state yet.{" "}
+          <Link href="/account" className="text-blue-700 underline">
+            Add your ZIP code
+          </Link>{" "}
+          to see your state&apos;s rules.
         </p>
       )}
 

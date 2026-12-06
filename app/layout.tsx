@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import AuthNav from "@/components/auth/AuthNav";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="font-bold text-blue-700">
               TeenCareer
             </Link>
-            <div className="flex gap-4 text-sm text-neutral-700">
+            <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-sm text-neutral-700">
               <Link href="/resume" className="hover:underline">
                 Resume builder
               </Link>
@@ -40,10 +41,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/jobs-guide" className="hover:underline">
                 Work rules
               </Link>
+              <AuthNav />
             </div>
           </nav>
         </header>
         <main className="flex-1">{children}</main>
+        <footer className="border-t border-neutral-200 bg-white py-4 text-center text-sm text-neutral-500 print:hidden">
+          <Link href="/privacy" className="hover:underline">
+            Privacy policy
+          </Link>
+        </footer>
       </body>
     </html>
   );
