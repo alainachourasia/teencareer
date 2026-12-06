@@ -87,6 +87,12 @@ function ListingCard({ listing }: { listing: Listing }) {
             <dd className="inline">{listing.pay}</dd>
           </div>
         )}
+        {listing.opens && (
+          <div>
+            <dt className="inline font-medium">Applications opened: </dt>
+            <dd className="inline">{formatDate(listing.opens)}</dd>
+          </div>
+        )}
         {listing.deadline && (
           <div>
             <dt className="inline font-medium">Apply by: </dt>
@@ -125,6 +131,13 @@ export default function JobBoard() {
     [today],
   );
   const cities = useMemo(() => citiesOf(active), [active]);
+  const types = useMemo(
+    () =>
+      (Object.keys(LISTING_TYPE_LABELS) as ListingType[]).filter((type) =>
+        active.some((l) => l.type === type),
+      ),
+    [active],
+  );
   const results = useMemo(
     () => sortListings(active.filter((l) => matches(l, filters))),
     [active, filters],
@@ -163,7 +176,7 @@ export default function JobBoard() {
           onChange={(v) => set("type", v as ListingType | "any")}
         >
           <option value="any">All types</option>
-          {(Object.keys(LISTING_TYPE_LABELS) as ListingType[]).map((type) => (
+          {types.map((type) => (
             <option key={type} value={type}>
               {LISTING_TYPE_LABELS[type]}
             </option>

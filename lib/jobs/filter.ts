@@ -15,8 +15,22 @@ function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 }
 
-/** Hide listings whose deadline passed or that haven't been confirmed recently. */
+/**
+ * Decides, from today's date alone, whether a listing should be shown.
+ *
+ * - Seasonal programs (seasonal: true) show only from `opens` through
+ *   `deadline`, inclusive. With no confirmed dates they stay hidden.
+ * - Other listings are hidden before `opens`, after `deadline`, and when they
+ *   haven't been re-confirmed in STALE_AFTER_DAYS.
+ *
+ * Dates are YYYY-MM-DD strings, so plain string comparison orders them.
+ */
 export function isActive(listing: Listing, today: string): boolean {
+  if (listing.seasonal) {
+    if (!listing.opens || !listing.deadline) return false;
+    return listing.opens <= today && today <= listing.deadline;
+  }
+  if (listing.opens && listing.opens > today) return false;
   if (listing.deadline && listing.deadline < today) return false;
   return daysBetween(listing.lastConfirmed, today) <= STALE_AFTER_DAYS;
 }
@@ -41,10 +55,18 @@ export function sortListings(list: Listing[]): Listing[] {
   });
 }
 
+const LAST_CITIES = ["Multiple cities", "Remote"];
+
 export function citiesOf(list: Listing[]): string[] {
+  const rank = (city: string) => LAST_CITIES.indexOf(city);
   return [...new Set(list.map((l) => l.city))].sort((a, b) => {
-    if (a === "Remote") return 1;
-    if (b === "Remote") return -1;
+    const ra = rank(a);
+    const rb = rank(b);
+    if (ra !== rb) {
+      if (ra === -1) return -1;
+      if (rb === -1) return 1;
+      return ra - rb;
+    }
     return a.localeCompare(b);
   });
 }

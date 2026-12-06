@@ -1,17 +1,26 @@
 // Job and internship listings.
 //
-// IMPORTANT: every entry below is SAMPLE data (sample: true). None of these are
-// real openings. Replace them with employers you have contacted and confirmed.
-// For a real listing set sample: false, verified: true, and keep lastConfirmed
-// current. Listings not confirmed in the last 60 days are hidden automatically.
+// Entries marked sample: true are SAMPLE data and are not real openings.
+// Replace them with employers you have contacted and confirmed. For a real
+// listing set sample: false, verified: true, and keep lastConfirmed current.
+// Listings not confirmed in the last 60 days are hidden automatically.
+//
+// SEASONAL PROGRAMS (seasonal: true) work differently. They appear only while
+// applications are open, and they switch on and off by themselves:
+//   opens    first day applications are open (YYYY-MM-DD)
+//   deadline last day applications are open (YYYY-MM-DD)
+// With no dates, a seasonal program stays hidden. Each year, copy the dates
+// from the program's official page, update lastConfirmed, and set
+// verified: true. After the deadline passes it hides again with no changes.
 
-export type ListingType = "job" | "internship" | "seasonal" | "gig";
+export type ListingType = "job" | "internship" | "seasonal" | "gig" | "program";
 
 export const LISTING_TYPE_LABELS: Record<ListingType, string> = {
   job: "Job",
   internship: "Internship",
   seasonal: "Seasonal / summer",
   gig: "Gig",
+  program: "Youth program",
 };
 
 export type Listing = {
@@ -30,8 +39,12 @@ export type Listing = {
   applyUrl?: string;
   /** Shown when there is no applyUrl, e.g. "Ask for the manager in person". */
   applyNote?: string;
-  /** YYYY-MM-DD. Listing is hidden after this date. */
+  /** YYYY-MM-DD. Listing is hidden before this date. */
+  opens?: string;
+  /** YYYY-MM-DD. Last day to apply. Listing is hidden after this date. */
   deadline?: string;
+  /** Show only between `opens` and `deadline`. Hidden if either is missing. */
+  seasonal?: boolean;
   /** True only after you have confirmed the employer exists and hires teens. */
   verified: boolean;
   /** YYYY-MM-DD of the last time you confirmed this listing is still open. */
