@@ -1,0 +1,53 @@
+name: Daily postings
+
+# Every day: import federal student internships (USAJOBS) and search the web for
+# teen jobs in the states where we have users. Web finds are saved as PENDING and
+# need your approval before teens see them. See README, "Postings database".
+on:
+  schedule:
+    - cron: "23 9 * * *" # 09:23 UTC every day
+  workflow_dispatch: # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-postings
+  cancel-in-progress: false
+
+jobs:
+  postings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Run importer tests
+        run: npm run test:scripts
+
+      - name: Import federal student internships (USAJOBS)
+        run: node scripts/import-usajobs.mjs
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          USAJOBS_API_KEY: ${{ secrets.USAJOBS_API_KEY }}
+          USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL }}
+
+      - name: Search the web for teen postings
+        if: always() # run even if the USAJOBS step failed
+        run: node scripts/discover-postings.mjs
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DISCOVERY_MODEL: ${{ vars.DISCOVERY_MODEL }}
+          DISCOVERY_EFFORT: ${{ vars.DISCOVERY_EFFORT }}
+          DISCOVERY_MAX_SEARCHES: ${{ vars.DISCOVERY_MAX_SEARCHES }}
+          DISCOVERY_MAX_STATES: ${{ vars.DISCOVERY_MAX_STATES }}

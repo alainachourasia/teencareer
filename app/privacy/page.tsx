@@ -53,6 +53,26 @@ export default function PrivacyPage() {
         <p>That&apos;s all. We don&apos;t ask for your name, birthday, address, or phone number.</p>
       </Section>
 
+      <Section title="If you post a job">
+        <p>
+          You need an account to post. We save what you type into the form (job details and the
+          apply link or instructions). We also link the posting to your account so we can limit
+          spam. The account link is never shown to the public. After we approve a posting, its job
+          details are shown to teens. Please don&apos;t put personal phone numbers or home
+          addresses in it.
+        </p>
+      </Section>
+
+      <Section title="Jobs we find on the web">
+        <p>
+          Each day we search the web for jobs and internships open to teens. We save a short summary
+          and a link to the original page, and a person reviews each one before it appears. Federal
+          student internships come from the USAJOBS website, run by the U.S. Office of Personnel
+          Management. TeenCareer is not operated or endorsed by the government. If you own a posting
+          and want it changed or removed from TeenCareer, contact us.
+        </p>
+      </Section>
+
       <Section title="What we don't do">
         <ul className="list-disc space-y-1 pl-5">
           <li>We don&apos;t show ads.</li>

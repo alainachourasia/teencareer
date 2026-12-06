@@ -71,6 +71,12 @@ type ListingBase = {
   /** YYYY-MM-DD of the last time you confirmed this listing is still open. */
   lastConfirmed: string;
   sample?: boolean;
+  /** Where a real posting came from. Used to credit the source on the card. */
+  source?: "submission" | "usajobs" | "web_search";
+  /** Link to the original posting. */
+  sourceUrl?: string;
+  /** YYYY-MM-DD the data was last pulled from its source. */
+  retrievedAt?: string;
 };
 
 /**

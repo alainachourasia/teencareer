@@ -47,6 +47,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </header>
         <main className="flex-1">{children}</main>
         <footer className="border-t border-neutral-200 bg-white py-4 text-center text-sm text-neutral-500 print:hidden">
+          <Link href="/post" className="hover:underline">
+            Post a job
+          </Link>
+          <span className="mx-2">·</span>
           <Link href="/privacy" className="hover:underline">
             Privacy policy
           </Link>

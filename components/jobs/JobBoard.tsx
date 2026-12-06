@@ -23,6 +23,7 @@ import {
   sortListings,
   type Filters,
 } from "@/lib/jobs/filter";
+import { usePostings } from "@/lib/jobs/usePostings";
 import { useMyLocation } from "@/lib/location/useMyLocation";
 
 function subscribeNever() {
@@ -71,6 +72,44 @@ function Badge({ children, tone = "neutral" }: { children: React.ReactNode; tone
     amber: "bg-amber-100 text-amber-900",
   };
   return <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>;
+}
+
+/** Credits where a real posting came from, as its source asks. */
+function SourceNote({ listing }: { listing: Listing }) {
+  if (listing.source === "usajobs") {
+    return (
+      <p className="mt-3 text-xs text-neutral-500">
+        Source:{" "}
+        {listing.sourceUrl ? (
+          <a href={listing.sourceUrl} target="_blank" rel="noreferrer" className="underline">
+            USAJOBS
+          </a>
+        ) : (
+          "USAJOBS"
+        )}
+        {listing.retrievedAt ? `, retrieved ${formatDate(listing.retrievedAt)}` : ""}. TeenCareer is
+        not operated, sponsored, or endorsed by the U.S. government. Apply using the official
+        announcement.
+      </p>
+    );
+  }
+  if (listing.source === "web_search") {
+    return (
+      <p className="mt-3 text-xs text-neutral-500">
+        Found on the employer&apos;s website and reviewed by TeenCareer.{" "}
+        {listing.sourceUrl && (
+          <a href={listing.sourceUrl} target="_blank" rel="noreferrer" className="underline">
+            View the original posting
+          </a>
+        )}{" "}
+        and check it before you apply.
+      </p>
+    );
+  }
+  if (listing.source === "submission") {
+    return <p className="mt-3 text-xs text-neutral-500">Submitted by the employer and reviewed by TeenCareer.</p>;
+  }
+  return null;
 }
 
 function ListingCard({ listing }: { listing: Listing }) {
@@ -131,6 +170,7 @@ function ListingCard({ listing }: { listing: Listing }) {
           <p className="text-sm italic text-neutral-500">{listing.applyNote}</p>
         )}
       </div>
+      <SourceNote listing={listing} />
     </article>
   );
 }
@@ -144,9 +184,13 @@ export default function JobBoard() {
   const state: StateCode | "" =
     stateChoice === null ? myState : stateChoice === "any" ? "" : stateChoice;
 
+  // Real postings from the database replace the samples as soon as any exist.
+  const remote = usePostings();
+  const board = remote.status === "ready" && remote.postings.length > 0 ? remote.postings : listings;
+
   const active = useMemo(
-    () => (today ? listings.filter((l) => isActive(l, today)) : []),
-    [today],
+    () => (today ? board.filter((l) => isActive(l, today)) : []),
+    [today, board],
   );
   const cities = useMemo(
     () => citiesOf(active.filter((l) => !state || l.state === state)),
@@ -173,7 +217,7 @@ export default function JobBoard() {
     set("city", "any");
   }
 
-  if (!today) {
+  if (!today || remote.status === "loading") {
     return <p className="text-neutral-500">Loading listings…</p>;
   }
 
