@@ -1,9 +1,11 @@
 // Massachusetts youth employment rules, copied from official mass.gov pages.
 // Re-check the sources before changing anything here, and update LAST_CHECKED.
 
-export const LAST_CHECKED = "November 22, 2026";
+import type { AgeBand, HourRule, StateRuleSet } from "./rule-types";
 
-export const SOURCES = [
+const LAST_CHECKED = "November 22, 2026";
+
+const SOURCES: StateRuleSet["sources"] = [
   {
     label: "Work hours restrictions for minors (AG Fair Labor Division)",
     url: "https://www.mass.gov/info-details/work-hours-restrictions-for-minors",
@@ -16,25 +18,15 @@ export const SOURCES = [
     label: "Apply for a youth work permit (Department of Labor Standards)",
     url: "https://www.mass.gov/how-to/apply-for-a-youth-work-permit",
   },
-] as const;
+];
 
-export const HOTLINE = {
+const HOTLINE = {
   label: "AG Fair Labor Hotline",
   phone: "(617) 727-3465",
   hours: "Monday to Friday, 10 a.m. to 4 p.m.",
 };
 
-export type AgeBand = "15" | "16-17" | "18";
-
-export const AGE_BANDS: { id: AgeBand; label: string }[] = [
-  { id: "15", label: "Age 15" },
-  { id: "16-17", label: "Ages 16 and 17" },
-  { id: "18", label: "Age 18" },
-];
-
-export type HourRule = { title: string; items: string[] };
-
-export const HOURS: Record<Exclude<AgeBand, "18">, HourRule[]> = {
+const HOURS: Record<Exclude<AgeBand, "18">, HourRule[]> = {
   "15": [
     {
       title: "During the school year",
@@ -81,10 +73,10 @@ export const HOURS: Record<Exclude<AgeBand, "18">, HourRule[]> = {
   ],
 };
 
-export const SUPERVISION_NOTE =
+const SUPERVISION_NOTE =
   "Anyone under 18 may not work past 8 p.m. without direct, on-site adult supervision (except at kiosks in the common areas of some malls).";
 
-export const PERMIT = {
+const PERMIT = {
   summary:
     "In Massachusetts, anyone under 18 who wants to work needs a youth work permit. Your employer keeps it on file.",
   needs: [
@@ -106,7 +98,7 @@ export const PERMIT = {
     "Your permit is good while you stay at the same job, until you turn 18. If you get a new job before 18, you need a new permit for that job. You do not need a new one each school year.",
 };
 
-export const BANNED_UNDER_18 = [
+const BANNED_UNDER_18 = [
   "Driving a vehicle or forklift (golf carts allowed in some cases)",
   "Operating, cleaning, or repairing power-driven meat slicers, grinders, or choppers",
   "Operating, cleaning, or repairing power-driven bakery machines",
@@ -131,7 +123,7 @@ export const BANNED_UNDER_18 = [
   "Oiling or cleaning hazardous machinery in motion",
 ];
 
-export const BANNED_UNDER_16_EXTRA = [
+const BANNED_UNDER_16_EXTRA = [
   "Operating power-driven machinery (except office machines, or machines in retail or food service that aren't otherwise banned)",
   "Cooking, except on electric or gas grills without open flames",
   "Operating fryolators, rotisseries, or pressure cookers",
@@ -153,5 +145,19 @@ export const BANNED_UNDER_16_EXTRA = [
   "Industrial homework",
 ];
 
-export const BABYSITTING_NOTE =
+const BABYSITTING_NOTE =
   "Babysitting has no minimum age in Massachusetts law, and it is not on the banned lists above. These pages don't say whether informal jobs like babysitting or yard work need a youth work permit, so ask your school's permit office if you are unsure.";
+
+export const MASSACHUSETTS_RULES: StateRuleSet = {
+  code: "MA",
+  name: "Massachusetts",
+  lastChecked: LAST_CHECKED,
+  sources: SOURCES,
+  hotline: HOTLINE,
+  hours: HOURS,
+  supervisionNote: SUPERVISION_NOTE,
+  permit: PERMIT,
+  bannedUnder18: BANNED_UNDER_18,
+  bannedUnder16Extra: BANNED_UNDER_16_EXTRA,
+  notes: [BABYSITTING_NOTE],
+};

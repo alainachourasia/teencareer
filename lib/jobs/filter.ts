@@ -1,15 +1,18 @@
 import type { Listing, ListingType } from "@/data/jobs";
+import type { StateCode } from "@/data/us-states";
 
 export const STALE_AFTER_DAYS = 60;
 
 export type Filters = {
   age: number;
+  /** USPS state code, or "" for all states. */
+  state: StateCode | "";
   type: ListingType | "any";
   pay: "any" | "paid" | "unpaid";
   city: string;
 };
 
-export const defaultFilters: Filters = { age: 15, type: "any", pay: "any", city: "any" };
+export const defaultFilters: Filters = { age: 15, state: "", type: "any", pay: "any", city: "any" };
 
 function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
@@ -37,6 +40,7 @@ export function isActive(listing: Listing, today: string): boolean {
 
 export function matches(listing: Listing, filters: Filters): boolean {
   if (listing.minAge > filters.age) return false;
+  if (filters.state && listing.state !== filters.state) return false;
   if (filters.type !== "any" && listing.type !== filters.type) return false;
   if (filters.pay === "paid" && !listing.paid) return false;
   if (filters.pay === "unpaid" && listing.paid) return false;
@@ -78,4 +82,11 @@ export function formatDate(iso: string): string {
     day: "numeric",
     year: "numeric",
   });
+}
+
+/** "Worcester, MA", "Remote (MA)", or "Multiple cities in MA". */
+export function formatLocation(listing: Listing): string {
+  if (listing.city === "Remote") return `Remote (${listing.state})`;
+  if (listing.city === "Multiple cities") return `Multiple cities in ${listing.state}`;
+  return `${listing.city}, ${listing.state}`;
 }

@@ -2,15 +2,21 @@
 
 import { useState } from "react";
 import {
-  AGE_BANDS,
-  BABYSITTING_NOTE,
-  BANNED_UNDER_16_EXTRA,
-  BANNED_UNDER_18,
-  HOURS,
-  PERMIT,
-  SUPERVISION_NOTE,
-  type AgeBand,
-} from "@/data/massachusetts-rules";
+  FEDERAL_AGE_18_NOTE,
+  FEDERAL_ALLOWED_14_15,
+  FEDERAL_BANNED_UNDER_16_EXTRA,
+  FEDERAL_BANNED_UNDER_18,
+  FEDERAL_HOURS_15,
+  FEDERAL_HOURS_16_17,
+  FEDERAL_INTRO,
+  FEDERAL_LAST_CHECKED,
+  FEDERAL_PERMIT_NOTE,
+  FEDERAL_SOURCES,
+} from "@/data/federal-rules";
+import { AGE_BANDS, type AgeBand, type StateRuleSet } from "@/data/rule-types";
+import { STATE_RULES } from "@/data/state-rules";
+import { DOL_STATE_TABLE_URL, stateLaborOfficeUrl, stateName, type StateCode } from "@/data/us-states";
+import { useMyLocation } from "@/lib/location/useMyLocation";
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -31,8 +37,143 @@ function List({ items }: { items: string[] }) {
   );
 }
 
+function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a href={href} className="text-blue-700 underline" target="_blank" rel="noreferrer">
+      {children}
+    </a>
+  );
+}
+
+function StateSections({ rules, age }: { rules: StateRuleSet; age: Exclude<AgeBand, "18"> }) {
+  const isFifteen = age === "15";
+  return (
+    <>
+      <Card title={`${rules.name}: when you can work`}>
+        {rules.hours[age].map((group) => (
+          <div key={group.title}>
+            <h3 className="font-medium text-neutral-900">{group.title}</h3>
+            <List items={group.items} />
+          </div>
+        ))}
+        {rules.supervisionNote && (
+          <p className="rounded-lg bg-amber-50 p-3 text-amber-900">{rules.supervisionNote}</p>
+        )}
+      </Card>
+
+      {rules.permit && (
+        <Card title={`${rules.name}: work permit`}>
+          <p>{rules.permit.summary}</p>
+          <div>
+            <h3 className="font-medium text-neutral-900">What you need</h3>
+            <List
+              items={
+                isFifteen
+                  ? rules.permit.needs
+                  : rules.permit.needs.filter((n) => !n.startsWith("If you are 15 or younger"))
+              }
+            />
+          </div>
+          <div>
+            <h3 className="font-medium text-neutral-900">How to get it</h3>
+            <ol className="list-decimal space-y-1 pl-5">
+              {(isFifteen
+                ? rules.permit.steps
+                : rules.permit.steps.filter((s) => !s.startsWith("If you are 15 or younger"))
+              ).map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </div>
+          <p>{rules.permit.validity}</p>
+        </Card>
+      )}
+
+      <Card title={`${rules.name}: jobs you can't do`}>
+        <div>
+          <h3 className="font-medium text-neutral-900">Banned for everyone under 18</h3>
+          <List items={rules.bannedUnder18} />
+        </div>
+        {isFifteen && (
+          <div>
+            <h3 className="font-medium text-neutral-900">Also banned under 16</h3>
+            <List items={rules.bannedUnder16Extra} />
+          </div>
+        )}
+        {rules.notes?.map((note) => <p key={note}>{note}</p>)}
+      </Card>
+    </>
+  );
+}
+
+function FederalSections({ age }: { age: Exclude<AgeBand, "18"> }) {
+  const isFifteen = age === "15";
+  return (
+    <>
+      <Card title="Federal rules (every state)">
+        <p>{FEDERAL_INTRO}</p>
+        {isFifteen ? (
+          FEDERAL_HOURS_15.map((group) => (
+            <div key={group.title}>
+              <h3 className="font-medium text-neutral-900">{group.title}</h3>
+              <List items={group.items} />
+            </div>
+          ))
+        ) : (
+          <p>{FEDERAL_HOURS_16_17}</p>
+        )}
+        <p>{FEDERAL_PERMIT_NOTE}</p>
+      </Card>
+
+      {isFifteen && (
+        <Card title="Jobs 14 and 15-year-olds can generally do">
+          <List items={FEDERAL_ALLOWED_14_15} />
+        </Card>
+      )}
+
+      <Card title="Federal job bans">
+        <div>
+          <h3 className="font-medium text-neutral-900">Banned for everyone under 18</h3>
+          <List items={FEDERAL_BANNED_UNDER_18} />
+        </div>
+        {isFifteen && (
+          <div>
+            <h3 className="font-medium text-neutral-900">Also banned under 16</h3>
+            <List items={FEDERAL_BANNED_UNDER_16_EXTRA} />
+          </div>
+        )}
+      </Card>
+    </>
+  );
+}
+
+function NoStateRules({ code }: { code: StateCode }) {
+  const name = stateName(code);
+  return (
+    <Card title={`${name}: we haven't added its rules yet`}>
+      <p>
+        {name} may have stricter hour limits, banned jobs, or a work permit. Where state and
+        federal rules differ, the stricter one applies. Until we add {name}, check these official
+        sources:
+      </p>
+      <ul className="list-disc space-y-1 pl-5">
+        <li>
+          <ExternalLink href={stateLaborOfficeUrl(code)}>{name} labor office</ExternalLink> (U.S.
+          Department of Labor directory)
+        </li>
+        <li>
+          <ExternalLink href={DOL_STATE_TABLE_URL}>State child labor standards by state</ExternalLink>{" "}
+          (U.S. Department of Labor)
+        </li>
+      </ul>
+    </Card>
+  );
+}
+
 export default function AgeGuide() {
   const [age, setAge] = useState<AgeBand>("15");
+  const { state, loading } = useMyLocation();
+  const rules = state ? STATE_RULES[state] : undefined;
 
   return (
     <div>
@@ -54,69 +195,53 @@ export default function AgeGuide() {
         ))}
       </div>
 
+      {!loading && (
+        <p className="mt-4 rounded-xl bg-blue-50 p-4 text-sm text-blue-900">
+          {state && rules
+            ? `Showing ${stateName(state)} rules, based on where your connection appears to be. This is only a guess.`
+            : state
+              ? `Your connection appears to be in ${stateName(state)} (only a guess). We haven't added ${stateName(state)}'s rules yet, so below are the federal rules and links to official sources.`
+              : "We couldn't tell which state you're in, so you're seeing the federal rules. Your state may add stricter ones."}
+        </p>
+      )}
+
       <div className="mt-6 space-y-5">
         {age === "18" ? (
-          <Card title="At 18, the youth rules end">
-            <p>
-              The Massachusetts youth rules on this page apply to workers under 18. Once you turn
-              18, the hours limits, banned-job lists, and youth work permit no longer apply to you.
-            </p>
+          <Card title="At 18, the federal youth rules end">
+            <p>{FEDERAL_AGE_18_NOTE}</p>
             <p>Normal wage and workplace laws still protect you at any age.</p>
           </Card>
         ) : (
           <>
-            <Card title="When you can work">
-              {HOURS[age].map((group) => (
-                <div key={group.title}>
-                  <h3 className="font-medium text-neutral-900">{group.title}</h3>
-                  <List items={group.items} />
-                </div>
-              ))}
-              <p className="rounded-lg bg-amber-50 p-3 text-amber-900">{SUPERVISION_NOTE}</p>
-            </Card>
-
-            <Card title="Work permit">
-              <p>{PERMIT.summary}</p>
-              <div>
-                <h3 className="font-medium text-neutral-900">What you need</h3>
-                <List
-                  items={
-                    age === "15"
-                      ? PERMIT.needs
-                      : PERMIT.needs.filter((n) => !n.startsWith("If you are 15 or younger"))
-                  }
-                />
-              </div>
-              <div>
-                <h3 className="font-medium text-neutral-900">How to get it</h3>
-                <ol className="list-decimal space-y-1 pl-5">
-                  {(age === "15"
-                    ? PERMIT.steps
-                    : PERMIT.steps.filter((s) => !s.startsWith("If you are 15 or younger"))
-                  ).map((step) => (
-                    <li key={step}>{step}</li>
-                  ))}
-                </ol>
-              </div>
-              <p>{PERMIT.validity}</p>
-            </Card>
-
-            <Card title="Jobs you can't do">
-              <div>
-                <h3 className="font-medium text-neutral-900">Banned for everyone under 18</h3>
-                <List items={BANNED_UNDER_18} />
-              </div>
-              {age === "15" && (
-                <div>
-                  <h3 className="font-medium text-neutral-900">Also banned under 16</h3>
-                  <List items={BANNED_UNDER_16_EXTRA} />
-                </div>
-              )}
-              <p>{BABYSITTING_NOTE}</p>
-            </Card>
+            {rules && <StateSections rules={rules} age={age} />}
+            {state && !rules && <NoStateRules code={state} />}
+            <FederalSections age={age} />
           </>
         )}
       </div>
+
+      <section className="mt-10 rounded-2xl bg-neutral-100 p-5 text-sm text-neutral-700">
+        <h2 className="font-semibold text-neutral-900">Questions or a problem at work?</h2>
+        <p className="mt-1">
+          {rules?.hotline
+            ? `Call the ${rules.hotline.label} at ${rules.hotline.phone} (${rules.hotline.hours}). `
+            : "Contact your state's labor department. "}
+          Never pay an employer for a job, training, or equipment.
+        </p>
+        <h2 className="mt-4 font-semibold text-neutral-900">Sources</h2>
+        <ul className="mt-1 list-disc space-y-1 pl-5">
+          {[...(rules?.sources ?? []), ...FEDERAL_SOURCES].map((s) => (
+            <li key={s.url}>
+              <ExternalLink href={s.url}>{s.label}</ExternalLink>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-neutral-500">
+          Federal rules last checked {FEDERAL_LAST_CHECKED}.
+          {rules && ` ${rules.name} rules last checked ${rules.lastChecked}.`} This is a summary,
+          not legal advice, and laws change. Check the sources above for the latest.
+        </p>
+      </section>
     </div>
   );
 }

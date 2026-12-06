@@ -2,7 +2,7 @@ import Link from "next/link";
 
 const comingSoon = [
   "Interview practice with sample answers",
-  "Verified Massachusetts job and internship listings (the board currently shows samples)",
+  "Verified job and internship listings across the US (the board currently shows samples)",
   "Scripts for calling and emailing local businesses",
 ];
 
@@ -33,7 +33,7 @@ export default function Home() {
           href="/jobs-guide"
           className="rounded-lg border border-neutral-300 bg-white px-6 py-3 font-medium text-neutral-800 hover:bg-neutral-50"
         >
-          Massachusetts work rules
+          Work rules for teens
         </Link>
       </div>
       <p className="mt-3 text-sm text-neutral-500">

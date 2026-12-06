@@ -14,6 +14,7 @@
 // verified: true. After the deadline passes it hides again with no changes.
 
 import type { ListingCity } from "./massachusetts-cities";
+import type { StateCode } from "./us-states";
 
 export type ListingType = "job" | "internship" | "seasonal" | "gig" | "program";
 
@@ -25,7 +26,7 @@ export const LISTING_TYPE_LABELS: Record<ListingType, string> = {
   program: "Youth program",
 };
 
-export type Listing = {
+type ListingBase = {
   id: string;
   title: string;
   employer: string;
@@ -33,11 +34,6 @@ export type Listing = {
   description: string;
   /** Youngest age the employer will hire. Must be 14 or higher. */
   minAge: number;
-  /**
-   * A Massachusetts city or town, "Multiple cities", or "Remote".
-   * Must match the spelling in data/massachusetts-cities.ts.
-   */
-  city: ListingCity;
   paid: boolean;
   pay?: string;
   hours: string;
@@ -57,6 +53,18 @@ export type Listing = {
   sample?: boolean;
 };
 
+/**
+ * Where the job is. `state` is the USPS code. For Massachusetts, `city` must
+ * match the spelling in data/massachusetts-cities.ts (a typo is a compile
+ * error). For other states, `city` is free text. Use "Remote" for work from
+ * home within that state and "Multiple cities" for programs in several towns.
+ */
+type ListingPlace =
+  | { state: "MA"; city: ListingCity }
+  | { state: Exclude<StateCode, "MA">; city: string };
+
+export type Listing = ListingBase & ListingPlace;
+
 export const listings: Listing[] = [
   {
     id: "sample-1",
@@ -65,6 +73,7 @@ export const listings: Listing[] = [
     type: "job",
     description: "Greet customers, ring up orders, and keep the counter tidy. No experience needed.",
     minAge: 15,
+    state: "MA",
     city: "Worcester",
     paid: true,
     pay: "Minimum wage plus tips",
@@ -81,6 +90,7 @@ export const listings: Listing[] = [
     type: "job",
     description: "Shelve books, help patrons find materials, and assist at the front desk.",
     minAge: 15,
+    state: "MA",
     city: "Springfield",
     paid: true,
     pay: "Hourly, set by the town",
@@ -97,6 +107,7 @@ export const listings: Listing[] = [
     type: "seasonal",
     description: "Help lead games and activities for younger campers under adult supervision.",
     minAge: 15,
+    state: "MA",
     city: "Lowell",
     paid: true,
     pay: "Weekly stipend",
@@ -115,6 +126,7 @@ export const listings: Listing[] = [
     description:
       "Shadow staff in different departments and complete a small project. Application needs a teacher recommendation.",
     minAge: 16,
+    state: "MA",
     city: "Boston",
     paid: false,
     hours: "Full days for 6 weeks in summer",
@@ -131,6 +143,7 @@ export const listings: Listing[] = [
     type: "internship",
     description: "Answer phones, enter data, and help plan community events.",
     minAge: 16,
+    state: "MA",
     city: "Cambridge",
     paid: true,
     pay: "Hourly stipend",
@@ -148,6 +161,7 @@ export const listings: Listing[] = [
     type: "job",
     description: "Take photos and post updates for a local shop. Work from home with check-ins.",
     minAge: 16,
+    state: "MA",
     city: "Remote",
     paid: true,
     pay: "Hourly",
@@ -164,6 +178,7 @@ export const listings: Listing[] = [
     type: "gig",
     description: "Occasional evening and weekend babysitting. Parents will meet you first.",
     minAge: 15,
+    state: "MA",
     city: "Worcester",
     paid: true,
     pay: "Set with the family",
@@ -180,6 +195,7 @@ export const listings: Listing[] = [
     type: "job",
     description: "Stock shelves, fold clothes, and help customers in the store.",
     minAge: 16,
+    state: "MA",
     city: "Boston",
     paid: true,
     pay: "Hourly",
@@ -196,6 +212,7 @@ export const listings: Listing[] = [
     type: "internship",
     description: "Support a research team with data entry and lab upkeep. For rising seniors.",
     minAge: 17,
+    state: "MA",
     city: "Cambridge",
     paid: true,
     pay: "Stipend",

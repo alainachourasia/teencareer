@@ -4,15 +4,18 @@ import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { LISTING_TYPE_LABELS, listings, type Listing, type ListingType } from "@/data/jobs";
 import { MA_MUNICIPALITIES } from "@/data/massachusetts-cities";
+import { US_STATES, stateName, type StateCode } from "@/data/us-states";
 import {
   citiesOf,
   defaultFilters,
   formatDate,
+  formatLocation,
   isActive,
   matches,
   sortListings,
   type Filters,
 } from "@/lib/jobs/filter";
+import { useMyLocation } from "@/lib/location/useMyLocation";
 
 function subscribeNever() {
   return () => {};
@@ -74,7 +77,7 @@ function ListingCard({ listing }: { listing: Listing }) {
       </div>
       <h3 className="mt-3 text-lg font-semibold">{listing.title}</h3>
       <p className="text-sm text-neutral-600">
-        {listing.employer} · {listing.city}
+        {listing.employer} · {formatLocation(listing)}
       </p>
       <p className="mt-3 text-sm text-neutral-700">{listing.description}</p>
       <dl className="mt-3 grid gap-1 text-sm text-neutral-700 sm:grid-cols-2">
@@ -125,13 +128,21 @@ function ListingCard({ listing }: { listing: Listing }) {
 
 export default function JobBoard() {
   const today = useToday();
+  const { state: myState } = useMyLocation();
   const [filters, setFilters] = useState<Filters>(defaultFilters);
+  // null = follow the visitor's own state; "any" = the visitor picked all states.
+  const [stateChoice, setStateChoice] = useState<StateCode | "any" | null>(null);
+  const state: StateCode | "" =
+    stateChoice === null ? myState : stateChoice === "any" ? "" : stateChoice;
 
   const active = useMemo(
     () => (today ? listings.filter((l) => isActive(l, today)) : []),
     [today],
   );
-  const cities = useMemo(() => citiesOf(active), [active]);
+  const cities = useMemo(
+    () => citiesOf(active.filter((l) => !state || l.state === state)),
+    [active, state],
+  );
   const types = useMemo(
     () =>
       (Object.keys(LISTING_TYPE_LABELS) as ListingType[]).filter((type) =>
@@ -140,12 +151,17 @@ export default function JobBoard() {
     [active],
   );
   const results = useMemo(
-    () => sortListings(active.filter((l) => matches(l, filters))),
-    [active, filters],
+    () => sortListings(active.filter((l) => matches(l, { ...filters, state }))),
+    [active, filters, state],
   );
 
   function set<K extends keyof Filters>(key: K, value: Filters[K]) {
     setFilters((f) => ({ ...f, [key]: value }));
+  }
+
+  function chooseState(value: string) {
+    setStateChoice(value === "any" ? "any" : (value as StateCode));
+    set("city", "any");
   }
 
   if (!today) {
@@ -159,15 +175,23 @@ export default function JobBoard() {
       {hasSample && (
         <p className="mb-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
           <strong>These are sample listings.</strong> They show how the board will work and are not
-          real openings. Verified Massachusetts listings are coming.
+          real openings. Verified listings are coming.
         </p>
       )}
 
-      <div className="grid gap-4 rounded-2xl border border-neutral-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 rounded-2xl border border-neutral-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-5">
         <Select label="My age" value={String(filters.age)} onChange={(v) => set("age", Number(v))}>
           {[15, 16, 17, 18].map((age) => (
             <option key={age} value={age}>
               {age}
+            </option>
+          ))}
+        </Select>
+        <Select label="State" value={state || "any"} onChange={chooseState}>
+          <option value="any">All states</option>
+          {US_STATES.map((s) => (
+            <option key={s.code} value={s.code}>
+              {s.name}
             </option>
           ))}
         </Select>
@@ -193,12 +217,12 @@ export default function JobBoard() {
           <option value="unpaid">Unpaid only</option>
         </Select>
         <Select
-          label="Massachusetts city or town"
-          value={filters.city}
+          label="City or town"
+          value={state ? filters.city : "any"}
           onChange={(v) => set("city", v)}
         >
-          <option value="any">Anywhere in Massachusetts</option>
-          {cities.length > 0 && (
+          <option value="any">{state ? `Anywhere in ${stateName(state)}` : "Pick a state first"}</option>
+          {state && cities.length > 0 && (
             <optgroup label="With listings now">
               {cities.map((city) => (
                 <option key={city} value={city}>
@@ -207,13 +231,15 @@ export default function JobBoard() {
               ))}
             </optgroup>
           )}
-          <optgroup label="All cities and towns (A to Z)">
-            {MA_MUNICIPALITIES.map((town) => (
-              <option key={town} value={town}>
-                {town}
-              </option>
-            ))}
-          </optgroup>
+          {state === "MA" && (
+            <optgroup label="All Massachusetts cities and towns (A to Z)">
+              {MA_MUNICIPALITIES.map((town) => (
+                <option key={town} value={town}>
+                  {town}
+                </option>
+              ))}
+            </optgroup>
+          )}
         </Select>
       </div>
 
@@ -223,9 +249,11 @@ export default function JobBoard() {
 
       {results.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-neutral-300 p-8 text-center text-neutral-500">
-          {filters.city !== "any"
-            ? `No listings in ${filters.city} yet. Try "Anywhere in Massachusetts" or a nearby town.`
-            : "No listings match these filters. Try a different type."}
+          {state && filters.city !== "any"
+            ? `No listings in ${filters.city}, ${state} yet. Try a nearby town or all of ${stateName(state)}.`
+            : state
+              ? `No listings in ${stateName(state)} yet. Try "All states" or change the other filters.`
+              : "No listings match these filters. Try a different type."}
         </p>
       ) : (
         <div className="space-y-4">
@@ -239,7 +267,7 @@ export default function JobBoard() {
         Under 18? You need a youth work permit before you start, and there are limits on hours and
         jobs. See the{" "}
         <Link href="/jobs-guide" className="text-blue-700 underline">
-          Massachusetts work rules
+          work rules for teens
         </Link>
         . Never pay an employer for a job, training, or equipment.
       </p>
