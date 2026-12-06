@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { LISTING_TYPE_LABELS, listings, type Listing, type ListingType } from "@/data/jobs";
+import {
+  JOB_CATEGORIES,
+  LISTING_TYPE_LABELS,
+  categoryLabel,
+  listings,
+  type JobCategory,
+  type Listing,
+  type ListingType,
+} from "@/data/jobs";
 import { MA_MUNICIPALITIES } from "@/data/massachusetts-cities";
 import { US_STATES, stateName, type StateCode } from "@/data/us-states";
 import {
@@ -70,6 +78,7 @@ function ListingCard({ listing }: { listing: Listing }) {
     <article className="rounded-2xl border border-neutral-200 bg-white p-5">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="blue">{LISTING_TYPE_LABELS[listing.type]}</Badge>
+        <Badge>{categoryLabel(listing.category)}</Badge>
         <Badge tone={listing.paid ? "green" : "amber"}>{listing.paid ? "Paid" : "Unpaid"}</Badge>
         <Badge>Ages {listing.minAge}+</Badge>
         {listing.sample && <Badge tone="amber">Sample</Badge>}
@@ -179,7 +188,19 @@ export default function JobBoard() {
         </p>
       )}
 
-      <div className="grid gap-4 rounded-2xl border border-neutral-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-4 rounded-2xl border border-neutral-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-3">
+        <Select
+          label="What interests you?"
+          value={filters.category}
+          onChange={(v) => set("category", v as JobCategory | "any")}
+        >
+          <option value="any">All interests</option>
+          {JOB_CATEGORIES.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.label}
+            </option>
+          ))}
+        </Select>
         <Select label="My age" value={String(filters.age)} onChange={(v) => set("age", Number(v))}>
           {[15, 16, 17, 18].map((age) => (
             <option key={age} value={age}>
@@ -251,9 +272,11 @@ export default function JobBoard() {
         <p className="rounded-2xl border border-dashed border-neutral-300 p-8 text-center text-neutral-500">
           {state && filters.city !== "any"
             ? `No listings in ${filters.city}, ${state} yet. Try a nearby town or all of ${stateName(state)}.`
-            : state
-              ? `No listings in ${stateName(state)} yet. Try "All states" or change the other filters.`
-              : "No listings match these filters. Try a different type."}
+            : filters.category !== "any"
+              ? `No ${categoryLabel(filters.category).toLowerCase()} listings match yet${state ? ` in ${stateName(state)}` : ""}. Try "All interests", another state, or a different age.`
+              : state
+                ? `No listings in ${stateName(state)} yet. Try "All states" or change the other filters.`
+                : "No listings match these filters. Try a different type."}
         </p>
       ) : (
         <div className="space-y-4">

@@ -18,6 +18,25 @@ import type { StateCode } from "./us-states";
 
 export type ListingType = "job" | "internship" | "seasonal" | "gig" | "program";
 
+/** What kind of work it is, so teens can browse by interest. */
+export const JOB_CATEGORIES = [
+  { id: "arts", label: "Art, music & creative" },
+  { id: "sports", label: "Sports & recreation" },
+  { id: "food", label: "Food & restaurants" },
+  { id: "retail", label: "Retail & customer service" },
+  { id: "kids", label: "Kids, school & childcare" },
+  { id: "animals", label: "Animals & outdoors" },
+  { id: "tech", label: "Computers, science & tech" },
+  { id: "health", label: "Health & community" },
+  { id: "office", label: "Office & business" },
+] as const;
+
+export type JobCategory = (typeof JOB_CATEGORIES)[number]["id"];
+
+export function categoryLabel(id: JobCategory): string {
+  return JOB_CATEGORIES.find((c) => c.id === id)?.label ?? id;
+}
+
 export const LISTING_TYPE_LABELS: Record<ListingType, string> = {
   job: "Job",
   internship: "Internship",
@@ -28,6 +47,7 @@ export const LISTING_TYPE_LABELS: Record<ListingType, string> = {
 
 type ListingBase = {
   id: string;
+  category: JobCategory;
   title: string;
   employer: string;
   type: ListingType;
@@ -68,6 +88,7 @@ export type Listing = ListingBase & ListingPlace;
 export const listings: Listing[] = [
   {
     id: "sample-1",
+    category: "food",
     title: "Cashier and Counter Help",
     employer: "Sample Bakery",
     type: "job",
@@ -85,6 +106,7 @@ export const listings: Listing[] = [
   },
   {
     id: "sample-2",
+    category: "health",
     title: "Library Page",
     employer: "Sample Public Library",
     type: "job",
@@ -102,6 +124,7 @@ export const listings: Listing[] = [
   },
   {
     id: "sample-3",
+    category: "kids",
     title: "Junior Counselor",
     employer: "Sample Day Camp",
     type: "seasonal",
@@ -120,6 +143,7 @@ export const listings: Listing[] = [
   },
   {
     id: "sample-4",
+    category: "health",
     title: "Hospital Summer Internship",
     employer: "Sample Community Hospital",
     type: "internship",
@@ -138,6 +162,7 @@ export const listings: Listing[] = [
   },
   {
     id: "sample-5",
+    category: "office",
     title: "Office Assistant Intern",
     employer: "Sample Nonprofit",
     type: "internship",
@@ -156,6 +181,7 @@ export const listings: Listing[] = [
   },
   {
     id: "sample-6",
+    category: "tech",
     title: "Social Media Helper",
     employer: "Sample Small Business",
     type: "job",
@@ -173,6 +199,7 @@ export const listings: Listing[] = [
   },
   {
     id: "sample-7",
+    category: "kids",
     title: "Babysitter for Neighborhood Families",
     employer: "Sample Family",
     type: "gig",
@@ -190,6 +217,7 @@ export const listings: Listing[] = [
   },
   {
     id: "sample-8",
+    category: "retail",
     title: "Retail Associate",
     employer: "Sample Clothing Store",
     type: "job",
@@ -207,6 +235,7 @@ export const listings: Listing[] = [
   },
   {
     id: "sample-9",
+    category: "tech",
     title: "Research Lab Intern",
     employer: "Sample University",
     type: "internship",
@@ -221,6 +250,60 @@ export const listings: Listing[] = [
     deadline: "2027-02-01",
     verified: false,
     lastConfirmed: "2026-11-20",
+    sample: true,
+  },
+  {
+    id: "sample-10",
+    category: "arts",
+    title: "Art Class Assistant",
+    employer: "Sample Community Art Center",
+    type: "job",
+    description: "Set up supplies, help kids with projects, and clean up after classes.",
+    minAge: 15,
+    state: "MA",
+    city: "Cambridge",
+    paid: true,
+    pay: "Hourly",
+    hours: "Weekday afternoons and Saturday mornings",
+    applyNote: "Sample listing, not a real opening.",
+    verified: false,
+    lastConfirmed: "2026-12-06",
+    sample: true,
+  },
+  {
+    id: "sample-11",
+    category: "sports",
+    title: "Youth Soccer Referee",
+    employer: "Sample Parks and Recreation",
+    type: "seasonal",
+    description: "Referee games for younger players after a short training course.",
+    minAge: 15,
+    state: "MA",
+    city: "Springfield",
+    paid: true,
+    pay: "Per game",
+    hours: "Weekends in fall and spring",
+    applyNote: "Sample listing, not a real opening.",
+    verified: false,
+    lastConfirmed: "2026-12-06",
+    sample: true,
+  },
+  {
+    id: "sample-12",
+    category: "animals",
+    title: "Dog Walker",
+    employer: "Sample Neighborhood Pet Care",
+    type: "gig",
+    description: "Walk dogs for neighbors on set routes, with the owners' agreement.",
+    minAge: 15,
+    state: "MA",
+    city: "Worcester",
+    paid: true,
+    pay: "Per walk",
+    hours: "After school, a few days a week",
+    applyNote: "Sample listing, not a real opening.",
+    verified: false,
+    lastConfirmed: "2026-12-06",
     sample: true,
   },
 ];
