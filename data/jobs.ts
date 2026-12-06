@@ -13,6 +13,8 @@
 // from the program's official page, update lastConfirmed, and set
 // verified: true. After the deadline passes it hides again with no changes.
 
+import type { ListingCity } from "./massachusetts-cities";
+
 export type ListingType = "job" | "internship" | "seasonal" | "gig" | "program";
 
 export const LISTING_TYPE_LABELS: Record<ListingType, string> = {
@@ -31,8 +33,11 @@ export type Listing = {
   description: string;
   /** Youngest age the employer will hire. Must be 14 or higher. */
   minAge: number;
-  /** A Massachusetts city or town, or "Remote". */
-  city: string;
+  /**
+   * A Massachusetts city or town, "Multiple cities", or "Remote".
+   * Must match the spelling in data/massachusetts-cities.ts.
+   */
+  city: ListingCity;
   paid: boolean;
   pay?: string;
   hours: string;

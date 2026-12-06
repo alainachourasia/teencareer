@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { LISTING_TYPE_LABELS, listings, type Listing, type ListingType } from "@/data/jobs";
+import { MA_MUNICIPALITIES } from "@/data/massachusetts-cities";
 import {
   citiesOf,
   defaultFilters,
@@ -191,13 +192,28 @@ export default function JobBoard() {
           <option value="paid">Paid only</option>
           <option value="unpaid">Unpaid only</option>
         </Select>
-        <Select label="Massachusetts city" value={filters.city} onChange={(v) => set("city", v)}>
+        <Select
+          label="Massachusetts city or town"
+          value={filters.city}
+          onChange={(v) => set("city", v)}
+        >
           <option value="any">Anywhere in Massachusetts</option>
-          {cities.map((city) => (
-            <option key={city} value={city}>
-              {city}
-            </option>
-          ))}
+          {cities.length > 0 && (
+            <optgroup label="With listings now">
+              {cities.map((city) => (
+                <option key={city} value={city}>
+                  {city}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          <optgroup label="All cities and towns (A to Z)">
+            {MA_MUNICIPALITIES.map((town) => (
+              <option key={town} value={town}>
+                {town}
+              </option>
+            ))}
+          </optgroup>
         </Select>
       </div>
 
@@ -207,7 +223,9 @@ export default function JobBoard() {
 
       {results.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-neutral-300 p-8 text-center text-neutral-500">
-          No listings match these filters. Try a different type or city.
+          {filters.city !== "any"
+            ? `No listings in ${filters.city} yet. Try "Anywhere in Massachusetts" or a nearby town.`
+            : "No listings match these filters. Try a different type."}
         </p>
       ) : (
         <div className="space-y-4">
