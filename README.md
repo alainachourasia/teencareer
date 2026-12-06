@@ -1,6 +1,6 @@
 # TeenCareer
 
-Career-readiness website for teens ages 15 to 18: first resume, interview practice, and (later) job and internship matches.
+Career-readiness website for teens ages 14 to 18: first resume, interview practice, and (later) job and internship matches.
 
 ## Status
 

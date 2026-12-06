@@ -202,7 +202,7 @@ export default function JobBoard() {
           ))}
         </Select>
         <Select label="My age" value={String(filters.age)} onChange={(v) => set("age", Number(v))}>
-          {[15, 16, 17, 18].map((age) => (
+          {[14, 15, 16, 17, 18].map((age) => (
             <option key={age} value={age}>
               {age}
             </option>

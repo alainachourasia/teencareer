@@ -49,7 +49,7 @@ function ExternalLink({ href, children }: { href: string; children: React.ReactN
 }
 
 function StateSections({ rules, age }: { rules: StateRuleSet; age: Exclude<AgeBand, "18"> }) {
-  const isFifteen = age === "15";
+  const isYounger = age === "14-15";
   return (
     <>
       <Card title={`${rules.name}: when you can work`}>
@@ -71,7 +71,7 @@ function StateSections({ rules, age }: { rules: StateRuleSet; age: Exclude<AgeBa
             <h3 className="font-medium text-neutral-900">What you need</h3>
             <List
               items={
-                isFifteen
+                isYounger
                   ? rules.permit.needs
                   : rules.permit.needs.filter((n) => !n.startsWith("If you are 15 or younger"))
               }
@@ -80,7 +80,7 @@ function StateSections({ rules, age }: { rules: StateRuleSet; age: Exclude<AgeBa
           <div>
             <h3 className="font-medium text-neutral-900">How to get it</h3>
             <ol className="list-decimal space-y-1 pl-5">
-              {(isFifteen
+              {(isYounger
                 ? rules.permit.steps
                 : rules.permit.steps.filter((s) => !s.startsWith("If you are 15 or younger"))
               ).map((step) => (
@@ -97,7 +97,7 @@ function StateSections({ rules, age }: { rules: StateRuleSet; age: Exclude<AgeBa
           <h3 className="font-medium text-neutral-900">Banned for everyone under 18</h3>
           <List items={rules.bannedUnder18} />
         </div>
-        {isFifteen && (
+        {isYounger && (
           <div>
             <h3 className="font-medium text-neutral-900">Also banned under 16</h3>
             <List items={rules.bannedUnder16Extra} />
@@ -110,12 +110,12 @@ function StateSections({ rules, age }: { rules: StateRuleSet; age: Exclude<AgeBa
 }
 
 function FederalSections({ age }: { age: Exclude<AgeBand, "18"> }) {
-  const isFifteen = age === "15";
+  const isYounger = age === "14-15";
   return (
     <>
       <Card title="Federal rules (every state)">
         <p>{FEDERAL_INTRO}</p>
-        {isFifteen ? (
+        {isYounger ? (
           FEDERAL_HOURS_15.map((group) => (
             <div key={group.title}>
               <h3 className="font-medium text-neutral-900">{group.title}</h3>
@@ -128,7 +128,7 @@ function FederalSections({ age }: { age: Exclude<AgeBand, "18"> }) {
         <p>{FEDERAL_PERMIT_NOTE}</p>
       </Card>
 
-      {isFifteen && (
+      {isYounger && (
         <Card title="Jobs 14 and 15-year-olds can generally do">
           <List items={FEDERAL_ALLOWED_14_15} />
         </Card>
@@ -139,7 +139,7 @@ function FederalSections({ age }: { age: Exclude<AgeBand, "18"> }) {
           <h3 className="font-medium text-neutral-900">Banned for everyone under 18</h3>
           <List items={FEDERAL_BANNED_UNDER_18} />
         </div>
-        {isFifteen && (
+        {isYounger && (
           <div>
             <h3 className="font-medium text-neutral-900">Also banned under 16</h3>
             <List items={FEDERAL_BANNED_UNDER_16_EXTRA} />
@@ -174,7 +174,7 @@ function NoStateRules({ code }: { code: StateCode }) {
 }
 
 export default function AgeGuide() {
-  const [age, setAge] = useState<AgeBand>("15");
+  const [age, setAge] = useState<AgeBand>("14-15");
   const { state, source, loading } = useMyLocation();
   const auth = useAuth();
   const rules = state ? STATE_RULES[state] : undefined;

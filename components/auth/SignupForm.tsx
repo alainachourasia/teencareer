@@ -70,7 +70,7 @@ export default function SignupForm() {
           onChange={(e) => setOldEnough(e.target.checked)}
           className="mt-1"
         />
-        I am at least 15 years old.
+        I am at least 14 years old.
       </label>
       <label className="flex items-start gap-2 text-sm text-neutral-700">
         <input

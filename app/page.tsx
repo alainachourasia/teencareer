@@ -13,7 +13,7 @@ export default function Home() {
         Your first job starts with a first resume.
       </h1>
       <p className="mt-4 text-lg text-neutral-600">
-        TeenCareer helps students ages 15 to 18 get ready for their first job or internship. No
+        TeenCareer helps students ages 14 to 18 get ready for their first job or internship. No
         experience needed.
       </p>
       <div className="mt-8 flex flex-wrap gap-3">

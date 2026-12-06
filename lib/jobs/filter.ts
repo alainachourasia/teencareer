@@ -13,7 +13,7 @@ export type Filters = {
   city: string;
 };
 
-export const defaultFilters: Filters = { age: 15, state: "", category: "any", type: "any", pay: "any", city: "any" };
+export const defaultFilters: Filters = { age: 14, state: "", category: "any", type: "any", pay: "any", city: "any" };
 
 function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);

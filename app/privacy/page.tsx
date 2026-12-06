@@ -22,7 +22,7 @@ export default function PrivacyPage() {
     <div className="mx-auto w-full max-w-2xl px-4 py-10">
       <h1 className="text-3xl font-bold">Privacy policy</h1>
       <p className="mt-2 text-neutral-600">
-        TeenCareer is for teens ages 15 to 18. We collect as little as we can. Here is exactly what
+        TeenCareer is for teens ages 14 to 18. We collect as little as we can. Here is exactly what
         that means.
       </p>
 
@@ -67,8 +67,8 @@ export default function PrivacyPage() {
 
       <Section title="Who can use TeenCareer">
         <p>
-          You must be at least 15 to make an account. If you are younger, please don&apos;t sign up.
-          If we learn that an account belongs to someone younger than 15, we will delete it.
+          You must be at least 14 to make an account. If you are younger, please don&apos;t sign up.
+          If we learn that an account belongs to someone younger than 14, we will delete it.
         </p>
       </Section>
 

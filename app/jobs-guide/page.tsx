@@ -4,7 +4,7 @@ import AgeGuide from "@/components/guide/AgeGuide";
 export const metadata: Metadata = {
   title: "Teen Work Rules by State | TeenCareer",
   description:
-    "Plain-language guide to work hours, work permits, and banned jobs for teens ages 15 to 18.",
+    "Plain-language guide to work hours, work permits, and banned jobs for teens ages 14 to 18.",
 };
 
 export default function JobsGuidePage() {

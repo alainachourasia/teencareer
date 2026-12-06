@@ -27,7 +27,7 @@ const HOTLINE = {
 };
 
 const HOURS: Record<Exclude<AgeBand, "18">, HourRule[]> = {
-  "15": [
+  "14-15": [
     {
       title: "During the school year",
       items: [

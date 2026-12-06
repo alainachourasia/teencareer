@@ -1,9 +1,9 @@
 import type { StateCode } from "./us-states";
 
-export type AgeBand = "15" | "16-17" | "18";
+export type AgeBand = "14-15" | "16-17" | "18";
 
 export const AGE_BANDS: { id: AgeBand; label: string }[] = [
-  { id: "15", label: "Age 15" },
+  { id: "14-15", label: "Ages 14 and 15" },
   { id: "16-17", label: "Ages 16 and 17" },
   { id: "18", label: "Age 18" },
 ];

@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "TeenCareer",
-  description: "First resume, interview practice, and job help for teens ages 15 to 18.",
+  description: "First resume, interview practice, and job help for teens ages 14 to 18.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
