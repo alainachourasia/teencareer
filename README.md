@@ -89,13 +89,22 @@ The scripts need Node 22.18 or newer (they import the site's TypeScript data fil
 
 **What this does not do.** It doesn't scrape Indeed, LinkedIn and similar sites, because their terms forbid it. The web search finds postings the way a search engine does, we store only a short summary in our own words, and every card links back to the original. Always check a web-found posting before approving it.
 
-## Admins (database part done, admin page not built yet)
+## Admins and the review page
 
-Admins live in the `public.admins` table and every admin action is checked inside the database and logged to `public.admin_actions`. Re-run `supabase/schema.sql` in the SQL editor to add them. Make yourself the first admin (after signing up on the site):
+Admins are rows in the `public.admins` table, kept separate from normal accounts. They can't be added or removed from the website. Every admin action is checked inside the database (so a hidden page is not the only protection) and written to `public.admin_actions` with the admin's email.
+
+**Make yourself the first admin.** Re-run `supabase/schema.sql` in the SQL editor (safe to repeat), sign up on the site, then run:
 
 ```sql
 insert into public.admins (user_id, note)
 select id, 'owner' from auth.users where email = 'you@example.com';
 ```
 
-Test the security rules with `npm run test:db` (80 checks, no keys needed). The `/admin` page that uses these functions is still to be built.
+Add another admin the same way with their email. Remove one with `delete from public.admins where user_id = '...';`.
+
+**The `/admin` page** (an Admin link appears in the menu for admins only):
+- **Review postings**: see postings waiting for review, approved, or rejected. Approve or reject one at a time, tick several and approve or reject them together, or use **Approve all without warnings**. Postings with a warning (risky wording, or a guessed age or pay) are never included in the bulk buttons. Each one needs its own click and a confirmation. You can also fix a posting's youngest age before approving it.
+- **Admins**: who the admins are.
+- **Activity**: a log of who approved, rejected or edited what, and when.
+
+Test the security rules with `npm run test:db` (80 checks, no keys needed).

@@ -32,6 +32,9 @@ jobs:
       - name: Run importer tests
         run: npm run test:scripts
 
+      - name: Run database security tests
+        run: npm run test:db
+
       - name: Import federal student internships (USAJOBS)
         run: node scripts/import-usajobs.mjs
         env:

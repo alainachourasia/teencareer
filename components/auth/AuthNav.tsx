@@ -1,19 +1,28 @@
 "use client";
 
 import Link from "next/link";
+import { useIsAdmin } from "@/lib/admin/useIsAdmin";
 import { authConfigured } from "@/lib/auth/supabase";
 import { useAuth } from "@/lib/auth/useAuth";
 
-/** Log in / Sign up, or Account once logged in. Hidden until accounts are set up. */
+/** Log in / Sign up, or Account once logged in (plus Admin for admins). Hidden until accounts are set up. */
 export default function AuthNav() {
   const auth = useAuth();
+  const admin = useIsAdmin();
   if (!authConfigured || auth.status === "loading") return null;
 
   if (auth.status === "signedIn") {
     return (
-      <Link href="/account" className="hover:underline">
-        Account
-      </Link>
+      <>
+        {admin === "admin" && (
+          <Link href="/admin" className="hover:underline">
+            Admin
+          </Link>
+        )}
+        <Link href="/account" className="hover:underline">
+          Account
+        </Link>
+      </>
     );
   }
   return (
