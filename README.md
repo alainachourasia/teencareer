@@ -88,3 +88,14 @@ node scripts/discover-postings.mjs --dry-run --state=MA   # needs ANTHROPIC_API_
 The scripts need Node 22.18 or newer (they import the site's TypeScript data files).
 
 **What this does not do.** It doesn't scrape Indeed, LinkedIn and similar sites, because their terms forbid it. The web search finds postings the way a search engine does, we store only a short summary in our own words, and every card links back to the original. Always check a web-found posting before approving it.
+
+## Admins (database part done, admin page not built yet)
+
+Admins live in the `public.admins` table and every admin action is checked inside the database and logged to `public.admin_actions`. Re-run `supabase/schema.sql` in the SQL editor to add them. Make yourself the first admin (after signing up on the site):
+
+```sql
+insert into public.admins (user_id, note)
+select id, 'owner' from auth.users where email = 'you@example.com';
+```
+
+Test the security rules with `npm run test:db` (80 checks, no keys needed). The `/admin` page that uses these functions is still to be built.

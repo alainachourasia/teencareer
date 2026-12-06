@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test:scripts": "node --test scripts/tests/",
     "import:usajobs": "node scripts/import-usajobs.mjs",
-    "discover": "node scripts/discover-postings.mjs"
+    "discover": "node scripts/discover-postings.mjs",
+    "test:db": "node supabase/tests/schema.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -19,6 +20,7 @@
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
+    "@electric-sql/pglite": "^0.6.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
