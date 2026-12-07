@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ApplyArt, HeroArt, JobsArt, ResumeArt, RulesArt } from "@/components/home/Art";
+import { authConfigured } from "@/lib/auth/supabase";
 
 const primaryLink =
   "rounded-lg bg-blue-600 px-6 py-3 font-medium text-white transition-colors hover:bg-blue-700";
@@ -90,9 +91,20 @@ export default function Home() {
               Browse jobs
             </Link>
           </div>
-          <p className="mt-4 text-sm text-neutral-500">
-            Free. No account needed to start. Your resume stays in your browser.
-          </p>
+          <div className="mt-5 max-w-xl space-y-2 text-sm text-neutral-600">
+            <p>
+              <strong className="font-semibold text-neutral-900">Free, and no account needed to start.</strong>{" "}
+              Build a resume, read the work rules, and browse jobs without signing up. Your resume
+              stays in your browser.
+            </p>
+            {authConfigured && (
+              <p>
+                <strong className="font-semibold text-neutral-900">With a free account</strong> you can
+                save your state, so the work rules and job listings start with your state. Employers
+                also need an account to post a job.
+              </p>
+            )}
+          </div>
         </div>
         <div className="mx-auto w-full max-w-md md:max-w-none">
           <HeroArt />
