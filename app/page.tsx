@@ -25,13 +25,13 @@ export default function Home() {
         </Link>
         <Link
           href="/jobs"
-          className="rounded-lg border border-neutral-300 bg-card px-6 py-3 font-medium text-neutral-800 hover:bg-neutral-50"
+          className="rounded-lg border border-neutral-300 bg-white px-6 py-3 font-medium text-neutral-800 hover:bg-neutral-50"
         >
           Browse jobs
         </Link>
         <Link
           href="/jobs-guide"
-          className="rounded-lg border border-neutral-300 bg-card px-6 py-3 font-medium text-neutral-800 hover:bg-neutral-50"
+          className="rounded-lg border border-neutral-300 bg-white px-6 py-3 font-medium text-neutral-800 hover:bg-neutral-50"
         >
           Work rules for teens
         </Link>

@@ -71,7 +71,7 @@ function PostingCard({
   const sourceUrl = safeHttpsUrl(posting.source_url);
 
   return (
-    <article className={`rounded-2xl border bg-card p-5 ${flagged ? "border-amber-300" : "border-neutral-200"}`}>
+    <article className={`rounded-2xl border bg-white p-5 ${flagged ? "border-amber-300" : "border-neutral-200"}`}>
       <div className="flex items-start gap-3">
         {posting.status === "pending" && !flagged ? (
           <input type="checkbox" checked={checked} onChange={onToggle} aria-label={`Select ${posting.title}`} className="mt-1.5 h-4 w-4" />
@@ -123,7 +123,7 @@ function PostingCard({
               <select
                 value={age}
                 onChange={(e) => setAge(e.target.value)}
-                className="rounded-lg border border-neutral-300 bg-card px-2 py-1 text-sm"
+                className="rounded-lg border border-neutral-300 bg-white px-2 py-1 text-sm"
               >
                 {[14, 15, 16, 17, 18].map((a) => (
                   <option key={a} value={a}>
@@ -223,7 +223,7 @@ function ReviewTab() {
               setSelected(new Set());
               setNotice(null);
             }}
-            className="ml-2 rounded-lg border border-neutral-300 bg-card px-3 py-1.5 text-sm"
+            className="ml-2 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm"
           >
             <option value="pending">Waiting for review</option>
             <option value="approved">Approved</option>
@@ -236,7 +236,7 @@ function ReviewTab() {
       </div>
 
       {status === "pending" && result?.ok && postings.length > 0 && (
-        <div className="space-y-2 rounded-2xl border border-neutral-200 bg-card p-4">
+        <div className="space-y-2 rounded-2xl border border-neutral-200 bg-white p-4">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -317,7 +317,7 @@ function AdminsTab() {
   if (!result.ok) return <Message kind="error">{result.message}</Message>;
   return (
     <div className="space-y-3">
-      <ul className="divide-y divide-neutral-200 rounded-2xl border border-neutral-200 bg-card">
+      <ul className="divide-y divide-neutral-200 rounded-2xl border border-neutral-200 bg-white">
         {result.data.map((a) => (
           <li key={a.user_id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
             <span className="font-medium">{a.email ?? "(account removed)"}</span>
@@ -349,7 +349,7 @@ function ActivityTab() {
   if (!result.ok) return <Message kind="error">{result.message}</Message>;
   if (result.data.length === 0) return <p className="rounded-2xl border border-dashed border-neutral-300 p-8 text-center text-neutral-500">No admin activity yet.</p>;
   return (
-    <ul className="divide-y divide-neutral-200 rounded-2xl border border-neutral-200 bg-card">
+    <ul className="divide-y divide-neutral-200 rounded-2xl border border-neutral-200 bg-white">
       {result.data.map((row) => (
         <li key={row.id} className="px-4 py-3 text-sm">
           <p className="font-medium">{describe(row)}</p>
@@ -373,7 +373,7 @@ export default function AdminPanel() {
   }
   if (auth.status === "signedOut") {
     return (
-      <p className="rounded-2xl border border-neutral-200 bg-card p-5 text-neutral-700">
+      <p className="rounded-2xl border border-neutral-200 bg-white p-5 text-neutral-700">
         Please{" "}
         <Link href="/login" className="text-blue-700 underline">
           log in
@@ -384,7 +384,7 @@ export default function AdminPanel() {
   }
   if (admin !== "admin") {
     return (
-      <p className="rounded-2xl border border-neutral-200 bg-card p-5 text-neutral-700">
+      <p className="rounded-2xl border border-neutral-200 bg-white p-5 text-neutral-700">
         You don&apos;t have access to this page.
       </p>
     );

@@ -23,7 +23,7 @@ import { useMyLocation } from "@/lib/location/useMyLocation";
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-neutral-200 bg-card p-5">
+    <section className="rounded-2xl border border-neutral-200 bg-white p-5">
       <h2 className="text-lg font-semibold">{title}</h2>
       <div className="mt-3 space-y-3 text-sm text-neutral-700">{children}</div>
     </section>
@@ -225,7 +225,7 @@ export default function AgeGuide() {
       )}
 
       {!loading && askToLogIn && (
-        <div className="mt-3 rounded-xl border border-neutral-200 bg-card p-4 text-sm text-neutral-700">
+        <div className="mt-3 rounded-xl border border-neutral-200 bg-white p-4 text-sm text-neutral-700">
           <p className="font-medium text-neutral-900">Want the rules for your own state?</p>
           <p className="mt-1">
             Log in or make a free account. We&apos;ll use your ZIP code once to find your state and
@@ -249,7 +249,7 @@ export default function AgeGuide() {
       )}
 
       {!loading && askToSetState && (
-        <p className="mt-3 rounded-xl border border-neutral-200 bg-card p-4 text-sm text-neutral-700">
+        <p className="mt-3 rounded-xl border border-neutral-200 bg-white p-4 text-sm text-neutral-700">
           Your account doesn&apos;t have a state yet.{" "}
           <Link href="/account" className="text-blue-700 underline">
             Add your ZIP code

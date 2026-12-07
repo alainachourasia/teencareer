@@ -34,8 +34,6 @@ npm run build
 
 Built with Next.js (App Router), TypeScript and Tailwind CSS.
 
-**Colors.** The sky blue page and navy text are set in one place, `app/globals.css`. Change the colors there to restyle the whole site. The printable resume paper stays white on purpose.
-
 ## Accounts setup (Supabase)
 
 You create the Supabase project yourself and keep the keys private.

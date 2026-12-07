@@ -19,7 +19,7 @@ import { Message, NotSetUp, ZipField, primaryButton, secondaryButton, stateFromZ
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-3 rounded-2xl border border-neutral-200 bg-card p-5">
+    <section className="space-y-3 rounded-2xl border border-neutral-200 bg-white p-5">
       <h2 className="text-lg font-semibold">{title}</h2>
       {children}
     </section>
@@ -45,7 +45,7 @@ export default function AccountPanel() {
   if (auth.status === "loading") return <p className="text-neutral-500">Loading…</p>;
   if (auth.status === "signedOut") {
     return (
-      <p className="rounded-2xl border border-neutral-200 bg-card p-5 text-neutral-700">
+      <p className="rounded-2xl border border-neutral-200 bg-white p-5 text-neutral-700">
         You&apos;re not logged in.{" "}
         <Link href="/login" className="text-blue-700 underline">
           Log in
@@ -149,7 +149,7 @@ export default function AccountPanel() {
           type="button"
           disabled={busy}
           onClick={onDelete}
-          className="rounded-lg border border-red-300 bg-card px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-40"
+          className="rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-40"
         >
           Delete my account
         </button>

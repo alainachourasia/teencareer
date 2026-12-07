@@ -26,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <header className="border-b border-neutral-300 bg-bar print:hidden">
+        <header className="border-b border-neutral-200 bg-white print:hidden">
           <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
             <Link href="/" className="font-bold text-blue-700">
               TeenCareer
@@ -46,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </nav>
         </header>
         <main className="flex-1">{children}</main>
-        <footer className="border-t border-neutral-300 bg-bar py-4 text-center text-sm text-neutral-500 print:hidden">
+        <footer className="border-t border-neutral-200 bg-white py-4 text-center text-sm text-neutral-500 print:hidden">
           <Link href="/post" className="hover:underline">
             Post a job
           </Link>
