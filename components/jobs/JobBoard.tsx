@@ -41,7 +41,7 @@ function useToday(): string {
 }
 
 const selectClass =
-  "mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200";
+  "mt-1 w-full rounded-lg border border-neutral-300 bg-card px-3 py-2 text-sm text-neutral-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200";
 
 function Select({
   label,
@@ -114,7 +114,7 @@ function SourceNote({ listing }: { listing: Listing }) {
 
 function ListingCard({ listing }: { listing: Listing }) {
   return (
-    <article className="rounded-2xl border border-neutral-200 bg-white p-5">
+    <article className="rounded-2xl border border-neutral-200 bg-card p-5">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="blue">{LISTING_TYPE_LABELS[listing.type]}</Badge>
         <Badge>{categoryLabel(listing.category)}</Badge>
@@ -232,7 +232,7 @@ export default function JobBoard() {
         </p>
       )}
 
-      <div className="grid gap-4 rounded-2xl border border-neutral-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 rounded-2xl border border-neutral-200 bg-card p-5 sm:grid-cols-2 lg:grid-cols-3">
         <Select
           label="What interests you?"
           value={filters.category}

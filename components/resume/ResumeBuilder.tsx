@@ -12,7 +12,7 @@ const steps = ["About you", "School", "Experience", "Skills", "References"] as c
 const buttonClass =
   "rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40";
 const primaryButton = `${buttonClass} bg-blue-600 text-white hover:bg-blue-700`;
-const secondaryButton = `${buttonClass} border border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-50`;
+const secondaryButton = `${buttonClass} border border-neutral-300 bg-card text-neutral-800 hover:bg-neutral-50`;
 
 export default function ResumeBuilder() {
   const { resume, setResume, clearResume } = useResume();
@@ -78,7 +78,7 @@ export default function ResumeBuilder() {
           ))}
         </ol>
 
-        <div className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-5">
+        <div className="space-y-4 rounded-2xl border border-neutral-200 bg-card p-5">
           {step === 0 && (
             <>
               <TextField

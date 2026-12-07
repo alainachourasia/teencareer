@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
+/* Theme: Sky blue background with navy text. Change the colors here to restyle the site. */
 :root {
-  --background: #f8fafc;
-  --foreground: #171717;
+  --background: #dbeafe;
+  --foreground: #1e293b;
 }
 
 @theme inline {
@@ -10,6 +11,32 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  /* Surfaces: lighter blue cards and a slightly deeper menu bar, so nothing is plain white. */
+  --color-card: #eff6ff;
+  --color-bar: #bfdbfe;
+
+  /* The site's grays become navy-leaning grays that read well on the blue page. */
+  --color-neutral-50: #f3f8ff;
+  --color-neutral-100: #cfe3fb;
+  --color-neutral-200: #bfdbfe;
+  --color-neutral-300: #93c5fd;
+  --color-neutral-400: #5b6b82;
+  --color-neutral-500: #475569;
+  --color-neutral-600: #334155;
+  --color-neutral-700: #1e293b;
+  --color-neutral-800: #172554;
+  --color-neutral-900: #0b1f4d;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    color: #0b1f4d;
+  }
 }
 
 body {

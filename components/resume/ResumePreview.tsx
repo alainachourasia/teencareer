@@ -3,7 +3,7 @@ import { isEmpty, splitLines, type Resume } from "@/lib/resume/schema";
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-4">
-      <h2 className="border-b border-neutral-400 pb-0.5 text-xs font-bold uppercase tracking-wider">
+      <h2 className="border-b border-zinc-400 pb-0.5 text-xs font-bold uppercase tracking-wider">
         {title}
       </h2>
       <div className="mt-2 text-[13px] leading-snug">{children}</div>
@@ -29,7 +29,7 @@ export default function ResumePreview({ resume }: { resume: Resume }) {
       className="mx-auto aspect-[8.5/11] w-full max-w-[680px] bg-white p-8 text-black shadow-md print:aspect-auto print:max-w-none print:p-0 print:shadow-none"
     >
       {isEmpty(resume) ? (
-        <p className="pt-24 text-center text-sm text-neutral-500">
+        <p className="pt-24 text-center text-sm text-zinc-500">
           Your resume will appear here as you fill in the form.
         </p>
       ) : (
@@ -37,7 +37,7 @@ export default function ResumePreview({ resume }: { resume: Resume }) {
           <header className="text-center">
             <h1 className="text-2xl font-bold">{resume.fullName || "Your Name"}</h1>
             {contact.length > 0 && (
-              <p className="mt-1 text-[13px] text-neutral-700">{contact.join("  |  ")}</p>
+              <p className="mt-1 text-[13px] text-zinc-700">{contact.join("  |  ")}</p>
             )}
           </header>
 
@@ -60,7 +60,7 @@ export default function ResumePreview({ resume }: { resume: Resume }) {
                       <p className="font-semibold">
                         {[a.title, a.org].filter(Boolean).join(", ") || "Untitled"}
                       </p>
-                      {a.dates && <p className="shrink-0 text-neutral-700">{a.dates}</p>}
+                      {a.dates && <p className="shrink-0 text-zinc-700">{a.dates}</p>}
                     </div>
                     <ul className="ml-4 list-disc">
                       {splitLines(a.bullets).map((line, i) => (

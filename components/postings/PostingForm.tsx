@@ -11,7 +11,7 @@ import { useAuth } from "@/lib/auth/useAuth";
 import { safeHttpsUrl } from "@/lib/jobs/remote";
 
 const selectClass =
-  "mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200";
+  "mt-1 w-full rounded-lg border border-neutral-300 bg-card px-3 py-2 text-sm text-neutral-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200";
 
 const TYPES = (Object.keys(LISTING_TYPE_LABELS) as ListingType[]).filter((t) => t !== "program");
 
@@ -82,7 +82,7 @@ export default function PostingForm() {
   if (auth.status === "loading") return <p className="text-neutral-500">Loading…</p>;
   if (auth.status === "signedOut") {
     return (
-      <p className="rounded-2xl border border-neutral-200 bg-white p-5 text-neutral-700">
+      <p className="rounded-2xl border border-neutral-200 bg-card p-5 text-neutral-700">
         Please{" "}
         <Link href="/login" className="text-blue-700 underline">
           log in
@@ -107,7 +107,7 @@ export default function PostingForm() {
             setForm(EMPTY);
             setDone(false);
           }}
-          className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium hover:bg-neutral-50"
+          className="rounded-lg border border-neutral-300 bg-card px-4 py-2 text-sm font-medium hover:bg-neutral-50"
         >
           Post another job
         </button>
@@ -164,7 +164,7 @@ export default function PostingForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-5">
+    <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-neutral-200 bg-card p-5">
       <TextField label="Job title" value={form.title} onChange={(e) => set("title", e.target.value)} maxLength={140} />
       <TextField label="Employer" value={form.employer} onChange={(e) => set("employer", e.target.value)} maxLength={140} />
 

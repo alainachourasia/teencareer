@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 
 const inputClass =
-  "mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200";
+  "mt-1 w-full rounded-lg border border-neutral-300 bg-card px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200";
 
 type FieldProps = {
   label: string;

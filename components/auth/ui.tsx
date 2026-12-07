@@ -8,7 +8,7 @@ import { TextField } from "@/components/resume/fields";
 export const primaryButton =
   "rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-40";
 export const secondaryButton =
-  "rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-800 transition-colors hover:bg-neutral-50 disabled:opacity-40";
+  "rounded-lg border border-neutral-300 bg-card px-4 py-2 text-sm font-medium text-neutral-800 transition-colors hover:bg-neutral-50 disabled:opacity-40";
 
 export function Message({ kind, children }: { kind: "error" | "success"; children: React.ReactNode }) {
   const tone = kind === "error" ? "bg-red-50 text-red-800" : "bg-green-50 text-green-800";
