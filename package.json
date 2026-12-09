@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:scripts": "node --test scripts/tests/",
+    "test:scripts": "node --test \"scripts/tests/*.test.mjs\"",
     "import:usajobs": "node scripts/import-usajobs.mjs",
     "discover": "node scripts/discover-postings.mjs",
     "test:db": "node supabase/tests/schema.test.mjs"
