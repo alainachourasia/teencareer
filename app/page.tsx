@@ -79,6 +79,9 @@ export default function Home() {
           <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
             Your first job starts here.
           </h1>
+          <p className="mt-3 text-xl font-semibold text-blue-700 sm:text-2xl">
+            Fuel up. Lift off. Get hired.
+          </p>
           <p className="mt-4 max-w-xl text-lg text-neutral-600">
             Build a resume with no experience, learn the work rules for your age and state, and find
             jobs and internships made for teens.
