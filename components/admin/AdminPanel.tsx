@@ -8,6 +8,7 @@ import {
   auditLog,
   listAdmins,
   listPostings,
+  listSignins,
   reviewPostings,
   updatePosting,
   type AdminPosting,
@@ -15,13 +16,14 @@ import {
   type ApiResult,
   type AuditRow,
   type PostingStatus,
+  type SigninRow,
 } from "@/lib/admin/api";
 import { useIsAdmin } from "@/lib/admin/useIsAdmin";
 import { authConfigured } from "@/lib/auth/supabase";
 import { useAuth } from "@/lib/auth/useAuth";
 import { safeHttpsUrl } from "@/lib/jobs/remote";
 
-type Tab = "review" | "admins" | "activity";
+type Tab = "review" | "signins" | "admins" | "activity";
 type Notice = { kind: "success" | "error"; text: string } | null;
 
 const SOURCE_LABELS: Record<AdminPosting["source"], string> = {
@@ -336,9 +338,86 @@ function AdminsTab() {
   );
 }
 
+const when = (value: string) => new Date(value).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+
+function SigninsTab() {
+  const [reload, setReload] = useState(0);
+  const [search, setSearch] = useState("");
+  const [openedAt] = useState(() => Date.now());
+  const result = useLoaded<SigninRow[]>(`signins:${reload}`, listSignins);
+
+  if (!result) return <p className="text-neutral-500">Loading…</p>;
+  if (!result.ok) return <Message kind="error">{result.message}</Message>;
+
+  const everyone = result.data;
+  const weekAgo = openedAt - 7 * 24 * 60 * 60 * 1000;
+  const thisWeek = everyone.filter((u) => u.last_sign_in_at && Date.parse(u.last_sign_in_at) >= weekAgo).length;
+  const shown = everyone.filter((u) => (u.email ?? "").toLowerCase().includes(search.trim().toLowerCase()));
+
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-2xl border border-neutral-200 bg-white p-4">
+          <p className="text-sm text-neutral-600">Accounts</p>
+          <p className="text-2xl font-semibold">{everyone.length}</p>
+        </div>
+        <div className="rounded-2xl border border-neutral-200 bg-white p-4">
+          <p className="text-sm text-neutral-600">Logged in during the last 7 days</p>
+          <p className="text-2xl font-semibold">{thisWeek}</p>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by email"
+          aria-label="Search by email"
+          className="w-full max-w-xs rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm"
+        />
+        <button type="button" onClick={() => setReload((n) => n + 1)} className={secondaryButton}>
+          Refresh
+        </button>
+      </div>
+
+      {shown.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-neutral-300 p-8 text-center text-neutral-500">
+          No accounts match.
+        </p>
+      ) : (
+        <ul className="divide-y divide-neutral-200 rounded-2xl border border-neutral-200 bg-white">
+          {shown.map((u) => (
+            <li key={u.user_id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+              <div className="min-w-0">
+                <p className="flex flex-wrap items-center gap-2 font-medium">
+                  <span className="break-all">{u.email ?? "(no email)"}</span>
+                  {u.admin && <Badge tone="blue">Admin</Badge>}
+                  {!u.email_confirmed && <Badge tone="amber">Email not confirmed</Badge>}
+                </p>
+                <p className="text-neutral-500">
+                  {u.state ? stateName(u.state as StateCode) : "No state"} · joined {when(u.signed_up_at)}
+                </p>
+              </div>
+              <p className="text-neutral-700">
+                {u.last_sign_in_at ? `Last login ${when(u.last_sign_in_at)}` : "Never logged in"}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-sm text-neutral-600">
+        Shows each account&apos;s most recent login, not a full history. Many of these are teenagers: please don&apos;t
+        copy or share this list. Each time it&apos;s opened is recorded under Activity.
+      </p>
+    </div>
+  );
+}
+
 function describe(row: AuditRow): string {
   const d = row.details as Record<string, unknown>;
   if (row.action === "review_postings") return `Marked ${d.changed ?? 0} of ${d.requested ?? row.target_count} as ${d.status}`;
+  if (row.action === "view_signins") return "Viewed the sign-ins list";
   if (row.action === "update_posting") return `Edited a posting${d.min_age ? ` (youngest age set to ${d.min_age})` : ""}`;
   return row.action;
 }
@@ -392,6 +471,7 @@ export default function AdminPanel() {
 
   const tabs: { id: Tab; label: string }[] = [
     { id: "review", label: "Review postings" },
+    { id: "signins", label: "Sign-ins" },
     { id: "admins", label: "Admins" },
     { id: "activity", label: "Activity" },
   ];
@@ -415,6 +495,7 @@ export default function AdminPanel() {
         ))}
       </div>
       {tab === "review" && <ReviewTab />}
+      {tab === "signins" && <SigninsTab />}
       {tab === "admins" && <AdminsTab />}
       {tab === "activity" && <ActivityTab />}
     </div>

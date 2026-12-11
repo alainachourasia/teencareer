@@ -12,7 +12,8 @@ await db.exec(`
   create role authenticated nologin;
   create role service_role nologin bypassrls;
   create schema auth;
-  create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb default '{}'::jsonb);
+  create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb default '{}'::jsonb,
+    created_at timestamptz default now(), last_sign_in_at timestamptz, email_confirmed_at timestamptz);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   grant usage on schema auth to anon, authenticated, service_role;
   grant execute on function auth.uid() to anon, authenticated, service_role;
@@ -204,6 +205,23 @@ check("deleting an admin's account removes their admin row", (await db.query("se
 const kept = (await db.query("select admin_id, admin_email from public.admin_actions where admin_email = 'mod@example.test' limit 1")).rows[0];
 check("their past actions stay in the log with their email", kept && kept.admin_id === null && kept.admin_email === "mod@example.test");
 err("a removed admin loses access immediately", await fails("authenticated", mod, "select * from public.admin_list_postings('pending')"));
+
+// ---------------------------------------------------------------- sign-ins list
+await db.exec(`update auth.users set last_sign_in_at = now() - interval '2 days', email_confirmed_at = now() where id = '${teen}';
+  update auth.users set last_sign_in_at = now(), email_confirmed_at = now() where id = '${root}';`);
+err("non-admin cannot see who logs in", await fails("authenticated", teen, "select * from public.admin_list_signins()"));
+err("anonymous cannot see who logs in", await fails("anon", null, "select * from public.admin_list_signins()"));
+const viewsBefore = (await db.query("select count(*)::int as n from public.admin_actions where action = 'view_signins'")).rows[0].n;
+check("refused attempts are not logged as views", viewsBefore === 0);
+const signins = (await runs("authenticated", root, "select * from public.admin_list_signins()")).rows;
+const everyone = (await db.query("select count(*)::int as n from auth.users")).rows[0].n;
+check("an admin sees every account", signins.length === everyone, `${signins.length} of ${everyone}`);
+check("the most recent login is listed first", signins[0].email === "owner@example.test" && signins[1].email === "teen@example.test");
+const teenRow = signins.find((r) => r.email === "teen@example.test");
+check("each row has state, last login, confirmed and admin flag", teenRow.state === "MA" && teenRow.last_sign_in_at !== null && teenRow.email_confirmed === true && teenRow.admin === false && signins[0].admin === true);
+check("accounts that never logged in are listed too, with no login time", signins.some((r) => r.last_sign_in_at === null));
+check("only these columns are returned (no passwords or tokens)", Object.keys(teenRow).sort().join() === "admin,email,email_confirmed,last_sign_in_at,signed_up_at,state,user_id");
+check("viewing the list is logged with the admin's email", (await db.query("select admin_email from public.admin_actions where action = 'view_signins'")).rows[0]?.admin_email === "owner@example.test");
 
 const failed = results.filter((r) => !r).length;
 console.log(`\n${results.length - failed}/${results.length} checks passed`);

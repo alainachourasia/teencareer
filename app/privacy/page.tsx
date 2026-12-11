@@ -51,6 +51,11 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>That&apos;s all. We don&apos;t ask for your name, birthday, address, or phone number.</p>
+        <p>
+          We also keep the date you signed up and the last time you logged in. The few people who
+          run TeenCareer can see your email, your state, and those two dates, so they can run the
+          site and help you. They can&apos;t see your password.
+        </p>
       </Section>
 
       <Section title="If you post a job">

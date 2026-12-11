@@ -48,6 +48,16 @@ export type AuditRow = {
   details: Record<string, unknown>;
 };
 
+export type SigninRow = {
+  user_id: string;
+  email: string | null;
+  state: string | null;
+  signed_up_at: string;
+  last_sign_in_at: string | null;
+  email_confirmed: boolean;
+  admin: boolean;
+};
+
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; message: string };
 
 const NOT_SET_UP = "The database isn't set up.";
@@ -84,6 +94,18 @@ export async function listAdmins(): Promise<ApiResult<AdminRow[]>> {
   if (!supabase) return { ok: false, message: NOT_SET_UP };
   const { data, error } = await supabase.rpc("admin_list_admins");
   return error ? fail(error) : { ok: true, data: (data ?? []) as AdminRow[] };
+}
+
+/** Accounts and their latest login. The database records that you looked. */
+export async function listSignins(): Promise<ApiResult<SigninRow[]>> {
+  const supabase = getSupabase();
+  if (!supabase) return { ok: false, message: NOT_SET_UP };
+  const { data, error } = await supabase.rpc("admin_list_signins", { p_limit: 500 });
+  // PGRST202: the function isn't in the database yet.
+  if (error?.code === "PGRST202") {
+    return { ok: false, message: "This tab needs a database update. Run supabase/schema.sql in the Supabase SQL Editor, then refresh." };
+  }
+  return error ? fail(error) : { ok: true, data: (data ?? []) as SigninRow[] };
 }
 
 export async function auditLog(): Promise<ApiResult<AuditRow[]>> {

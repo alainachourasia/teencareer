@@ -104,6 +104,7 @@ Add another admin the same way with their email. Remove one with `delete from pu
 
 **The `/admin` page** (an Admin link appears in the menu for admins only):
 - **Review postings**: see postings waiting for review, approved, or rejected. Approve or reject one at a time, tick several and approve or reject them together, or use **Approve all without warnings**. Postings with a warning (risky wording, or a guessed age or pay) are never included in the bulk buttons. Each one needs its own click and a confirmation. You can also fix a posting's youngest age before approving it.
+- **Sign-ins**: every account with its email, state, join date and most recent login (not a full history). Admins only, and each view is written to the activity log. Needs `supabase/schema.sql` to be re-run once.
 - **Admins**: who the admins are.
 - **Activity**: a log of who approved, rejected or edited what, and when.
 

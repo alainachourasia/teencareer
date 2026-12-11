@@ -374,3 +374,38 @@ grant execute on function public.admin_review_postings(uuid[], text) to authenti
 grant execute on function public.admin_update_posting(uuid, integer, text, text, text, text) to authenticated;
 grant execute on function public.admin_list_admins() to authenticated;
 grant execute on function public.admin_audit_log(integer) to authenticated;
+
+-- Who has an account and when they last logged in, for the admin page's
+-- Sign-ins tab. Admins only. Returns no passwords or tokens. Because many
+-- accounts belong to teenagers, every look is written to the activity log.
+create or replace function public.admin_list_signins(p_limit integer default 500)
+returns table (
+  user_id uuid, email text, state text, signed_up_at timestamptz,
+  last_sign_in_at timestamptz, email_confirmed boolean, admin boolean
+)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.require_admin();
+
+  insert into public.admin_actions (admin_id, admin_email, action)
+  values (
+    (select auth.uid()),
+    (select au.email from auth.users au where au.id = (select auth.uid())),
+    'view_signins'
+  );
+
+  return query
+    select u.id, u.email::text, upper(u.raw_user_meta_data ->> 'state'), u.created_at,
+           u.last_sign_in_at, u.email_confirmed_at is not null,
+           exists (select 1 from public.admins a where a.user_id = u.id)
+    from auth.users u
+    order by u.last_sign_in_at desc nulls last, u.created_at desc
+    limit least(greatest(p_limit, 1), 1000);
+end;
+$$;
+
+revoke all on function public.admin_list_signins(integer) from public, anon;
+grant execute on function public.admin_list_signins(integer) to authenticated;
